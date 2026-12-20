@@ -3,7 +3,7 @@
 Minimal key insights for working in this repo. Keep this file short and in sync with the code.
 
 ## What this package is
-A lightweight MOLA package (ROS 2, depends on MRPT 2.x) for IMU data manipulation, rough
+A lightweight MOLA package (ROS 2, depends on MRPT 3) for IMU data manipulation, rough
 calibration, gyro-based trajectory reconstruction for LiDAR deskew, and full on-manifold
 preintegration (ΔR/ΔV/ΔP, covariance, bias Jacobians) with a gravity-in-map estimator built on it.
 Everything is GTSAM-free: MRPT Lie algebra only.
@@ -70,6 +70,14 @@ Everything is GTSAM-free: MRPT Lie algebra only.
   10 kHz work) a sample is a near-duplicate timestamp and leaves the filter state and reference
   sample untouched; a negative dt or a gap over 1 s restarts the filters like the first sample.
   Never substitute a default dt: at a high IMU rate that silently rescales the angular acceleration.
+
+- **ABI and versions**: shared libraries get the SOVERSION `MAJOR.MINOR` of `package.xml`, so a
+  patch release must keep the ABI. Changing the layout of a public type (data members added,
+  removed or reordered, virtual functions) or an exported signature needs a minor bump
+  (`catkin_prepare_release --bump minor`): otherwise packages built against the previous patch
+  release load the new library and silently corrupt memory (e.g. a struct grown by the library
+  overruns the caller's stack copy).
+- **Compatibility gates:** when code is gated by a header check, feature macro or version test (`__has_include`, `*_HAS_*`, `MRPT_VERSION >= ...`) only so it builds against dependency versions already released in the active ROS 2 distros, add it to "Compatibility gates" below (gate, dependency, first version with it, date). About once a month, check whether every active (non-EOL) ROS 2 distro ships that version (`ros/rosdistro` `<distro>/distribution.yaml`, then the binary sync); once all do, delete the fallback code and the entry.
 
 ## Full on-manifold preintegration + gravity-in-map estimation (2026-07)
 
@@ -153,3 +161,7 @@ declaration; anonymous namespaces over `static`; avoid em dashes.
 ## Active improvement plan
 See `~/plans/800_imu.md` for the in-progress review (math gaps, missing `ImuTransformer` tests,
 covariance/Jacobian TODOs). Keep that doc's checkboxes updated as work lands.
+
+## Compatibility gates
+
+None.
